@@ -29,8 +29,8 @@ final class BooksWishListViewModel {
 
     func deleteBook(index: IndexSet) {
 //        if let firstIndex = index.first {  }
-        guard let firstIndex = index.first else { return }
-        storage.removeBook(book: books[firstIndex])
+        let ids = Set(index.map { books[$0].id })
+        storage.deleteBook(ids: ids)
     }
     
     func toggleWishList(_ book: Book) {

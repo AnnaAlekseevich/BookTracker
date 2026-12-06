@@ -60,8 +60,8 @@ struct BookDetailsView: View {
     }
 }
 
-#Preview {
-    NavigationStack {
-        BookDetailsView(model: BookDetailsViewModel(book: Book.samples[0], storage: BooksWishListStorage()))
-    }
-}
+//#Preview {
+//    NavigationStack {
+//        BookDetailsView(model: BookDetailsViewModel(book: Book.samples[0], storage: BooksWishListStorage()))
+//    }
+//}

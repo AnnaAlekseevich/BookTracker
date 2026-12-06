@@ -6,12 +6,30 @@
 //
 
 import SwiftUI
+import SwiftData
 
 @main
 struct BookTrackerApp: App {
+    @State
+    private var storage: BooksWishListStorage
+    
+    private let container: ModelContainer
+    
+    init() {
+        do {
+            let container = try ModelContainer(for: WishListBook.self)
+            self.container = container
+            
+            _storage = State(initialValue: BooksWishListStorage(context: container.mainContext))
+        } catch {
+            fatalError("Can't load DataBase")
+        }
+    }
+    
     var body: some Scene {
         WindowGroup {
-            RootView()
+            RootView(storage: storage)
         }
+        .modelContainer(container)
     }
 }
