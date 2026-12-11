@@ -8,14 +8,12 @@
 import SwiftUI
 
 struct RootView: View {
-    @State
-    private var storage = BooksWishListStorage()
-
+    let storage: BooksWishListStorage
     var body: some View {
         BooksView(storage: storage)
     }
 }
 
-#Preview {
-    RootView()
-}
+//#Preview {
+//    RootView()
+//}

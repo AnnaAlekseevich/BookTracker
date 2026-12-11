@@ -13,6 +13,7 @@
 		DB02A7B53074256400201734 /* RootView.swift in Sources */ = {isa = PBXBuildFile; fileRef = DB02A7B43074256400201734 /* RootView.swift */; };
 		DB02A7B73074256600201734 /* Assets.xcassets in Resources */ = {isa = PBXBuildFile; fileRef = DB02A7B63074256600201734 /* Assets.xcassets */; };
 		DB02A7BB3074256600201734 /* Preview Assets.xcassets in Resources */ = {isa = PBXBuildFile; fileRef = DB02A7BA3074256600201734 /* Preview Assets.xcassets */; };
+		DB4780ED30B99D9F0058DE2C /* WishListBook.swift in Sources */ = {isa = PBXBuildFile; fileRef = DB4780EC30B99D900058DE2C /* WishListBook.swift */; };
 		DB7BBE9E308B98E50003DCF5 /* BooksView.swift in Sources */ = {isa = PBXBuildFile; fileRef = DB7BBE9D308B98DD0003DCF5 /* BooksView.swift */; };
 		DB7BBEA2308B9AFD0003DCF5 /* BookDTO.swift in Sources */ = {isa = PBXBuildFile; fileRef = DB7BBEA1308B9AF30003DCF5 /* BookDTO.swift */; };
 		DB95D11630822F9A0022B1A8 /* BooksViewModel.swift in Sources */ = {isa = PBXBuildFile; fileRef = DB95D11530822F8B0022B1A8 /* BooksViewModel.swift */; };
@@ -46,6 +47,7 @@
 		DB02A7BA3074256600201734 /* Preview Assets.xcassets */ = {isa = PBXFileReference; lastKnownFileType = folder.assetcatalog; path = "Preview Assets.xcassets"; sourceTree = "<group>"; };
 		DB02A7C03074256600201734 /* BookTrackerTests.xctest */ = {isa = PBXFileReference; explicitFileType = wrapper.cfbundle; includeInIndex = 0; path = BookTrackerTests.xctest; sourceTree = BUILT_PRODUCTS_DIR; };
 		DB02A7CA3074256600201734 /* BookTrackerUITests.xctest */ = {isa = PBXFileReference; explicitFileType = wrapper.cfbundle; includeInIndex = 0; path = BookTrackerUITests.xctest; sourceTree = BUILT_PRODUCTS_DIR; };
+		DB4780EC30B99D900058DE2C /* WishListBook.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = WishListBook.swift; sourceTree = "<group>"; };
 		DB7BBE9D308B98DD0003DCF5 /* BooksView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = BooksView.swift; sourceTree = "<group>"; };
 		DB7BBEA1308B9AF30003DCF5 /* BookDTO.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = BookDTO.swift; sourceTree = "<group>"; };
 		DB95D11530822F8B0022B1A8 /* BooksViewModel.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = BooksViewModel.swift; sourceTree = "<group>"; };
@@ -138,6 +140,7 @@
 		DB7BBEA0308B99D30003DCF5 /* Models */ = {
 			isa = PBXGroup;
 			children = (
+				DB4780EC30B99D900058DE2C /* WishListBook.swift */,
 				DB7BBEA1308B9AF30003DCF5 /* BookDTO.swift */,
 				B00C00010000000000000001 /* Book.swift */,
 			);
@@ -286,6 +289,7 @@
 				DB95D11630822F9A0022B1A8 /* BooksViewModel.swift in Sources */,
 				DB02A7B33074256400201734 /* BookTrackerApp.swift in Sources */,
 				DB7BBEA2308B9AFD0003DCF5 /* BookDTO.swift in Sources */,
+				DB4780ED30B99D9F0058DE2C /* WishListBook.swift in Sources */,
 			);
 			runOnlyForDeploymentPostprocessing = 0;
 		};
