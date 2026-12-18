@@ -9,8 +9,9 @@ import SwiftUI
 
 struct RootView: View {
     let storage: BooksWishListStorage
+    let repository: BooksRepository
     var body: some View {
-        BooksView(storage: storage)
+        BooksView(storage: storage, repository: repository)
     }
 }
 

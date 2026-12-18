@@ -19,15 +19,16 @@ class BooksViewModel {
     var books: [Book] = []
     let storage: BooksWishListStorage
     var path: [BooksRoute] = []
-    private let api = BooksApi()
+    let repository: BooksRepository
     private let pageSize = 20
     private let maxBooks = 1000
     private(set) var nextOffset = 0
     private(set) var state: BooksState = .loading
     var booksWishList: [Book] { storage.books }
     
-    init(storage: BooksWishListStorage) {
+    init(storage: BooksWishListStorage, repository: BooksRepository) {
         self.storage = storage
+        self.repository = repository
     }
 
     //move to extension
@@ -44,11 +45,10 @@ class BooksViewModel {
         state = .loading
 
         do {
-            let response = try await api.loadBooks(offset: 0, limit: pageSize)
-
+            let page = try await repository.loadBooks(offset: 0, limit: pageSize)
             books = []
             nextOffset = 0
-            appendPage(response)
+            appendPage(page)
         } catch {
             print("Loading error: \(error)")
             state = .error(error.localizedDescription)
@@ -66,7 +66,7 @@ class BooksViewModel {
         state = .loadingMore
         do {
             let limit = min(pageSize, maxBooks - nextOffset)
-            let response = try await api.loadBooks(offset: nextOffset, limit: limit)
+            let response = try await repository.loadBooks(offset: nextOffset, limit: limit)
 
             appendPage(response)
         } catch {
@@ -75,15 +75,14 @@ class BooksViewModel {
         }
     }
 
-    private func appendPage(_ response: BooksResponse) {
+    private func appendPage(_ page: BooksPage) {
         let loadedIds = Set(books.map(\.id))
-        let newBooks = response.docs
-            .map { $0.makeBook() }
+        let newBooks = page.books
             .filter { !loadedIds.contains($0.id) }
 
         books.append(contentsOf: newBooks)
-        nextOffset += response.docs.count
-        let canLoadMore = !response.docs.isEmpty && nextOffset < min(maxBooks, response.numFound)
+        nextOffset += page.books.count
+        let canLoadMore = !page.books.isEmpty && nextOffset < min(maxBooks, page.totalCount)
 
         state = canLoadMore ? .loaded : .finished
     }

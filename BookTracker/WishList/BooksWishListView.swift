@@ -21,7 +21,7 @@ struct BooksWishListView: View {
         }
         .navigationTitle("Books Wish List")
         .navigationDestination(item: $model.selectedBook) { book in
-            BookDetailsView(model: .init(book: book, storage: model.storage))
+            BookDetailsView(model: .init(book: book, storage: model.storage, repository: model.repository))
         }
     }
     

@@ -58,6 +58,7 @@
 /* End PBXFileReference section */
 
 /* Begin PBXFileSystemSynchronizedRootGroup section */
+		DB45FDCD30D58C6900C5EBAD /* Repository */ = {isa = PBXFileSystemSynchronizedRootGroup; explicitFileTypes = {}; explicitFolders = (); path = Repository; sourceTree = "<group>"; };
 		DB7A2608309FE5C0008EF5C7 /* BookDetail */ = {isa = PBXFileSystemSynchronizedRootGroup; explicitFileTypes = {}; explicitFolders = (); path = BookDetail; sourceTree = "<group>"; };
 		DB7BBE9C308AB85B0003DCF5 /* WishList */ = {isa = PBXFileSystemSynchronizedRootGroup; explicitFileTypes = {}; explicitFolders = (); path = WishList; sourceTree = "<group>"; };
 		DB7BBEA3308B9EC40003DCF5 /* Api */ = {isa = PBXFileSystemSynchronizedRootGroup; explicitFileTypes = {}; explicitFolders = (); path = Api; sourceTree = "<group>"; };
@@ -109,6 +110,7 @@
 		DB02A7B13074256400201734 /* BookTracker */ = {
 			isa = PBXGroup;
 			children = (
+				DB45FDCD30D58C6900C5EBAD /* Repository */,
 				DB7A2608309FE5C0008EF5C7 /* BookDetail */,
 				DB7BBEA3308B9EC40003DCF5 /* Api */,
 				DB02A7B83074256600201734 /* BookTracker.entitlements */,
@@ -169,6 +171,7 @@
 			dependencies = (
 			);
 			fileSystemSynchronizedGroups = (
+				DB45FDCD30D58C6900C5EBAD /* Repository */,
 				DB7A2608309FE5C0008EF5C7 /* BookDetail */,
 				DB7BBE9C308AB85B0003DCF5 /* WishList */,
 				DB7BBEA3308B9EC40003DCF5 /* Api */,

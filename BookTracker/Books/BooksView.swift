@@ -10,8 +10,8 @@ import SwiftUI
 struct BooksView: View {
     @State private var model: BooksViewModel
     
-    init(storage: BooksWishListStorage) {
-        _model = State(initialValue: BooksViewModel(storage: storage))
+    init(storage: BooksWishListStorage, repository: BooksRepository) {
+        _model = State(initialValue: BooksViewModel(storage: storage, repository: repository))
     }
     
     var body: some View {
@@ -78,9 +78,9 @@ struct BooksView: View {
         .navigationDestination(for: BooksRoute.self) { route in
             switch route {
             case .wishList:
-                BooksWishListView(model: BooksWishListViewModel(storage: model.storage))
+                BooksWishListView(model: BooksWishListViewModel(storage: model.storage, repository: model.repository))
             case let .bookDetails(book):
-                BookDetailsView(model: BookDetailsViewModel(book: book, storage: model.storage))
+                BookDetailsView(model: BookDetailsViewModel(book: book, storage: model.storage, repository: model.repository))
             }
         }
     }
