@@ -18,9 +18,11 @@ final class BooksWishListViewModel {
     let storage: BooksWishListStorage
     var books: [Book] { storage.books }
     var selectedBook: Book?
+    let repository: BooksRepository
     
-    init(storage: BooksWishListStorage) {
+    init(storage: BooksWishListStorage, repository: BooksRepository) {
         self.storage = storage
+        self.repository = repository
     }
 
     var state: BooksWishListState {
