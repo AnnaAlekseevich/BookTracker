@@ -19,7 +19,7 @@ class BookDetailsViewModel {
         storage.contains(book: book)
     }
     
-    init(book: Book, storage: BooksWishListStorage, repository: BooksRepository) {
+    init(book: Book, storage: BooksWishListStorage, repository: BooksRepository = OpenLibraryBooksRepository()) {
         self.book = book
         self.storage = storage
         self.repository = repository

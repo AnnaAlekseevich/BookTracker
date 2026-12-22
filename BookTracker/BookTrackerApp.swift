@@ -14,7 +14,6 @@ struct BookTrackerApp: App {
     private var storage: BooksWishListStorage
     
     private let container: ModelContainer
-    private let repository: BooksRepository = OpenLibraryBooksRepository()
     
     init() {
         do {
@@ -29,7 +28,7 @@ struct BookTrackerApp: App {
     
     var body: some Scene {
         WindowGroup {
-            RootView(storage: storage, repository: repository)
+            RootView(storage: storage)
         }
         .modelContainer(container)
     }

@@ -19,14 +19,14 @@ class BooksViewModel {
     var books: [Book] = []
     let storage: BooksWishListStorage
     var path: [BooksRoute] = []
-    let repository: BooksRepository
+    private let repository: BooksRepository
     private let pageSize = 20
     private let maxBooks = 1000
     private(set) var nextOffset = 0
     private(set) var state: BooksState = .loading
     var booksWishList: [Book] { storage.books }
     
-    init(storage: BooksWishListStorage, repository: BooksRepository) {
+    init(storage: BooksWishListStorage, repository: any BooksRepository = OpenLibraryBooksRepository()) {
         self.storage = storage
         self.repository = repository
     }

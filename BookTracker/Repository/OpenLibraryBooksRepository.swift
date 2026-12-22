@@ -9,11 +9,19 @@ import Foundation
 
 struct OpenLibraryBooksRepository: BooksRepository {
     private let client: APIClient
-
-    init(client: APIClient = URLSessionAPIClient(baseURL: URL(string: "https://openlibrary.org")!)) {
-            self.client = client
+    
+    init(client: APIClient = Self.makeDefaultClient()) {
+        self.client = client
+    }
+    
+    private static func makeDefaultClient() -> any APIClient {
+        guard let baseUrl = URL(string: "https://openlibrary.org") else {
+            preconditionFailure("Invalid OpenLibrary base URL")
         }
-
+        
+        return URLSessionAPIClient(baseURL: baseUrl)
+    }
+    
     func loadBooks(offset: Int, limit: Int) async throws -> BooksPage {
         let year = Calendar.current.component(.year, from: .now)
         let response: BooksResponse = try await client.get(
@@ -24,7 +32,7 @@ struct OpenLibraryBooksRepository: BooksRepository {
             totalCount: response.numFound
         )
     }
-
+    
     func loadBookDetails(id: String) async throws -> BookDetails {
         let dto: BookDetailsDTO = try await client.get(.bookDetails(id: id))
         return dto.makeBookDetails()

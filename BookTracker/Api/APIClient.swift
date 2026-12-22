@@ -12,9 +12,19 @@ protocol APIClient {
 }
 
 struct URLSessionAPIClient: APIClient {
-    let baseURL: URL
-    var session: URLSession = .shared
-    var decoder = JSONDecoder()
+    private let baseURL: URL
+    private let session: URLSession
+    private let decoder: JSONDecoder
+    
+    init(
+        baseURL: URL,
+        session: URLSession = .shared,
+        decoder: JSONDecoder = JSONDecoder()
+    ) {
+        self.baseURL = baseURL
+        self.session = session
+        self.decoder = decoder
+    }
     
     func get<T: Decodable>(_ endpoint: Endpoint) async throws -> T {
         let url = try endpoint.url(baseURL: baseURL)
