@@ -28,4 +28,16 @@ struct BooksApi {
         }
         return try JSONDecoder().decode(BooksResponse.self, from: data)
     }
+    
+    func loadBook(id: String) async throws -> BookDetailsDTO {
+        guard let url = URL(string: "https://openlibrary.org\(id).json") else {
+            throw URLError(.badURL)
+        }
+
+        let (data, response) = try await URLSession.shared.data(from: url)
+        guard let http = response as? HTTPURLResponse, 200..<300 ~= http.statusCode else {
+            throw URLError(.badServerResponse)
+        }
+        return try JSONDecoder().decode(BookDetailsDTO.self, from: data)
+    }
 }

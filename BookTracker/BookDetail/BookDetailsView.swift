@@ -26,6 +26,8 @@ struct BookDetailsView: View {
             ToolbarItem(placement: .topBarTrailing) {
                 favoriteButton
             }
+        }.task {
+            await model.loadBook()
         }
     }
     
