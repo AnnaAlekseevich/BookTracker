@@ -16,14 +16,16 @@ enum BooksRoute: Hashable {
 @MainActor
 @Observable
 class BooksViewModel {
-    var books: [Book] = []
+    private(set) var books: [Book] = []
     let storage: BooksWishListStorage
     var path: [BooksRoute] = []
     private let repository: BooksRepository
     private let pageSize = 20
     private let maxBooks = 1000
+    private var searchID = 0
+    private(set) var filters = BookFilters()
     private(set) var nextOffset = 0
-    private(set) var state: BooksState = .loading
+    private(set) var state: BooksState = .idle
     var booksWishList: [Book] { storage.books }
     
     init(storage: BooksWishListStorage, repository: any BooksRepository = OpenLibraryBooksRepository()) {
@@ -33,6 +35,7 @@ class BooksViewModel {
 
     //move to extension
     enum BooksState: Equatable {
+        case idle
         case loading
         case loaded
         case loadingMore
@@ -41,38 +44,49 @@ class BooksViewModel {
         case error(String)
     }
 
-    func loadBooks() async {
-        state = .loading
+    func applyFilters(_ filters: BookFilters) async {
+        guard self.filters != filters else { return }
+        self.filters = filters
+        await loadBooks()
+    }
 
-        do {
-            let page = try await repository.loadBooks(offset: 0, limit: pageSize)
-            books = []
-            nextOffset = 0
-            appendPage(page)
-        } catch {
-            print("Loading error: \(error)")
-            state = .error(error.localizedDescription)
-        }
+    func loadBooks() async {
+        searchID += 1
+        books = []
+        nextOffset = 0
+        state = .loading
+        await loadPage()
     }
 
     func loadMoreBooks() async {
-        switch state {
-            case .loaded, .loadMoreFailed:
-                break
-            default:
-                return
-            }
-
+        guard state == .loaded || state == .loadMoreFailed else { return }
         state = .loadingMore
-        do {
-            let limit = min(pageSize, maxBooks - nextOffset)
-            let response = try await repository.loadBooks(offset: nextOffset, limit: limit)
+        await loadPage()
+    }
 
-            appendPage(response)
+    private func loadPage() async {
+        let currentSearch = searchID
+        let isFirstPage = nextOffset == 0
+        let limit = min(pageSize, maxBooks - nextOffset)
+
+        do {
+            try Task.checkCancellation()
+            let page = try await repository.loadBooks(offset: nextOffset, limit: limit, filters: filters)
+            try Task.checkCancellation()
+            guard currentSearch == searchID else { return }
+            appendPage(page)
         } catch {
-            print("Loading more error: \(error)")
-            state = .loadMoreFailed
+            guard currentSearch == searchID else { return }
+            if isCancellation(error) {
+                state = isFirstPage ? .idle : .loaded
+            } else {
+                state = isFirstPage ? .error(error.localizedDescription) : .loadMoreFailed
+            }
         }
+    }
+
+    private func isCancellation(_ error: Error) -> Bool {
+        Task.isCancelled || error is CancellationError || (error as? URLError)?.code == .cancelled
     }
 
     private func appendPage(_ page: BooksPage) {

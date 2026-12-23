@@ -7,6 +7,8 @@
 	objects = {
 
 /* Begin PBXBuildFile section */
+		B0F100010000000000000004 = {isa = PBXBuildFile; fileRef = B0F100010000000000000003; };
+		B0F100010000000000000002 = {isa = PBXBuildFile; fileRef = B0F100010000000000000001; };
 		B00C00010000000000000002 /* Book.swift in Sources */ = {isa = PBXBuildFile; fileRef = B00C00010000000000000001 /* Book.swift */; };
 		B00C00010000000000000004 /* BookRowView.swift in Sources */ = {isa = PBXBuildFile; fileRef = B00C00010000000000000003 /* BookRowView.swift */; };
 		DB02A7B33074256400201734 /* BookTrackerApp.swift in Sources */ = {isa = PBXBuildFile; fileRef = DB02A7B23074256400201734 /* BookTrackerApp.swift */; };
@@ -39,6 +41,8 @@
 /* End PBXContainerItemProxy section */
 
 /* Begin PBXFileReference section */
+		B0F100010000000000000003 = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = BookFiltersView.swift; sourceTree = "<group>"; };
+		B0F100010000000000000001 = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = BookFilters.swift; sourceTree = "<group>"; };
 		B00C00010000000000000001 /* Book.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = Book.swift; sourceTree = "<group>"; };
 		B00C00010000000000000003 /* BookRowView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = BookRowView.swift; sourceTree = "<group>"; };
 		DB02A7AF3074256400201734 /* BookTracker.app */ = {isa = PBXFileReference; explicitFileType = wrapper.application; includeInIndex = 0; path = BookTracker.app; sourceTree = BUILT_PRODUCTS_DIR; };
@@ -58,6 +62,7 @@
 /* End PBXFileReference section */
 
 /* Begin PBXFileSystemSynchronizedRootGroup section */
+		B0F100010000000000000005 = {isa = PBXFileSystemSynchronizedRootGroup; explicitFileTypes = {}; explicitFolders = (); path = BookTrackerTests; sourceTree = "<group>"; };
 		DB45FDCD30D58C6900C5EBAD /* Repository */ = {isa = PBXFileSystemSynchronizedRootGroup; explicitFileTypes = {}; explicitFolders = (); path = Repository; sourceTree = "<group>"; };
 		DB7A2608309FE5C0008EF5C7 /* BookDetail */ = {isa = PBXFileSystemSynchronizedRootGroup; explicitFileTypes = {}; explicitFolders = (); path = BookDetail; sourceTree = "<group>"; };
 		DB7BBE9C308AB85B0003DCF5 /* WishList */ = {isa = PBXFileSystemSynchronizedRootGroup; explicitFileTypes = {}; explicitFolders = (); path = WishList; sourceTree = "<group>"; };
@@ -92,6 +97,7 @@
 		DB02A7A63074256400201734 = {
 			isa = PBXGroup;
 			children = (
+				B0F100010000000000000005,
 				DB02A7B13074256400201734 /* BookTracker */,
 				DB02A7B03074256400201734 /* Products */,
 			);
@@ -136,6 +142,8 @@
 		DB7BBE9F308B99B80003DCF5 /* Books */ = {
 			isa = PBXGroup;
 			children = (
+				B0F100010000000000000001,
+				B0F100010000000000000003,
 				DB7BBE9D308B98DD0003DCF5 /* BooksView.swift */,
 				DB95D11530822F8B0022B1A8 /* BooksViewModel.swift */,
 				B00C00010000000000000003 /* BookRowView.swift */,
@@ -194,6 +202,7 @@
 			dependencies = (
 				DB02A7C23074256600201734 /* PBXTargetDependency */,
 			);
+			fileSystemSynchronizedGroups = (B0F100010000000000000005,);
 			name = BookTrackerTests;
 			productName = BookTrackerTests;
 			productReference = DB02A7C03074256600201734 /* BookTrackerTests.xctest */;
@@ -293,6 +302,8 @@
 			files = (
 				DB02A7B53074256400201734 /* RootView.swift in Sources */,
 				B00C00010000000000000004 /* BookRowView.swift in Sources */,
+				B0F100010000000000000002,
+				B0F100010000000000000004,
 				DB7BBE9E308B98E50003DCF5 /* BooksView.swift in Sources */,
 				B00C00010000000000000002 /* Book.swift in Sources */,
 				DB95D11630822F9A0022B1A8 /* BooksViewModel.swift in Sources */,
@@ -536,7 +547,7 @@
 				CURRENT_PROJECT_VERSION = 1;
 				DEAD_CODE_STRIPPING = YES;
 				GENERATE_INFOPLIST_FILE = YES;
-				IPHONEOS_DEPLOYMENT_TARGET = 17.2;
+				IPHONEOS_DEPLOYMENT_TARGET = 17.6;
 				MACOSX_DEPLOYMENT_TARGET = 14.2;
 				MARKETING_VERSION = 1.0;
 				PRODUCT_BUNDLE_IDENTIFIER = com.alekseyevich.BookTracker.BookTrackerTests;
@@ -558,7 +569,7 @@
 				CURRENT_PROJECT_VERSION = 1;
 				DEAD_CODE_STRIPPING = YES;
 				GENERATE_INFOPLIST_FILE = YES;
-				IPHONEOS_DEPLOYMENT_TARGET = 17.2;
+				IPHONEOS_DEPLOYMENT_TARGET = 17.6;
 				MACOSX_DEPLOYMENT_TARGET = 14.2;
 				MARKETING_VERSION = 1.0;
 				PRODUCT_BUNDLE_IDENTIFIER = com.alekseyevich.BookTracker.BookTrackerTests;
