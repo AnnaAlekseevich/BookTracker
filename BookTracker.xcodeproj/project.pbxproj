@@ -8,6 +8,7 @@
 
 /* Begin PBXBuildFile section */
 		B0F100010000000000000004 = {isa = PBXBuildFile; fileRef = B0F100010000000000000003; };
+		B0F100010000000000000008 = {isa = PBXBuildFile; fileRef = B0F100010000000000000007; };
 		B0F100010000000000000002 = {isa = PBXBuildFile; fileRef = B0F100010000000000000001; };
 		B00C00010000000000000002 /* Book.swift in Sources */ = {isa = PBXBuildFile; fileRef = B00C00010000000000000001 /* Book.swift */; };
 		B00C00010000000000000004 /* BookRowView.swift in Sources */ = {isa = PBXBuildFile; fileRef = B00C00010000000000000003 /* BookRowView.swift */; };
@@ -42,6 +43,7 @@
 
 /* Begin PBXFileReference section */
 		B0F100010000000000000003 = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = BookFiltersView.swift; sourceTree = "<group>"; };
+		B0F100010000000000000007 = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = BookFiltersViewModel.swift; sourceTree = "<group>"; };
 		B0F100010000000000000001 = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = BookFilters.swift; sourceTree = "<group>"; };
 		B00C00010000000000000001 /* Book.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = Book.swift; sourceTree = "<group>"; };
 		B00C00010000000000000003 /* BookRowView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = BookRowView.swift; sourceTree = "<group>"; };
@@ -144,6 +146,7 @@
 			children = (
 				B0F100010000000000000001,
 				B0F100010000000000000003,
+				B0F100010000000000000007,
 				DB7BBE9D308B98DD0003DCF5 /* BooksView.swift */,
 				DB95D11530822F8B0022B1A8 /* BooksViewModel.swift */,
 				B00C00010000000000000003 /* BookRowView.swift */,
@@ -304,6 +307,7 @@
 				B00C00010000000000000004 /* BookRowView.swift in Sources */,
 				B0F100010000000000000002,
 				B0F100010000000000000004,
+				B0F100010000000000000008,
 				DB7BBE9E308B98E50003DCF5 /* BooksView.swift in Sources */,
 				B00C00010000000000000002 /* Book.swift in Sources */,
 				DB95D11630822F9A0022B1A8 /* BooksViewModel.swift in Sources */,

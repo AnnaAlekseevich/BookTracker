@@ -20,9 +20,7 @@ struct BooksView: View {
             Group {
                 switch model.state {
                 case .idle:
-                    Button("Load books") {
-                        Task { await model.loadBooks() }
-                    }
+                    Button("Load books", action: model.loadBooks)
 
                 case .loading:
                     ProgressView()
@@ -36,11 +34,7 @@ struct BooksView: View {
                     } description: {
                         Text(message)
                     } actions: {
-                        Button("Try again") {
-                            Task {
-                                await model.loadBooks()
-                            }
-                        }
+                        Button("Try again", action: model.loadBooks)
                     }
                 
                 case .loaded, .loadingMore, .loadMoreFailed, .finished:
@@ -59,15 +53,16 @@ struct BooksView: View {
             }
         }
         .sheet(isPresented: $isShowingFilters) {
-            BookFiltersView(filters: model.filters) { filters in
-                Task { await model.applyFilters(filters) }
-            }
+            BookFiltersView(
+                model: BookFiltersViewModel(filters: model.filters, onApply: model.applyFilters)
+            )
         }
-        .task {
+        .onAppear {
             if model.state == .idle {
-                await model.loadBooks()
+                model.loadBooks()
             }
         }
+        .onDisappear(perform: model.cancelLoading)
     }
     
     var contentView: some View {
@@ -101,7 +96,7 @@ struct BooksView: View {
                     } actions: {
                         Button("Change filters") { isShowingFilters = true }
                         Button("Reset filters") {
-                            Task { await model.applyFilters(BookFilters()) }
+                            model.applyFilters(BookFilters())
                         }
                         .disabled(model.filters == BookFilters())
                     }
@@ -130,9 +125,7 @@ struct BooksView: View {
         HStack {
             Spacer()
             if model.state == .loadMoreFailed {
-                Button("Couldn't load more. Try again") {
-                    Task { await model.loadMoreBooks() }
-                }
+                Button("Couldn't load more. Try again", action: model.loadMoreBooks)
             } else {
                 ProgressView()
             }
@@ -140,7 +133,7 @@ struct BooksView: View {
         }
         .listRowSeparator(.hidden)
         .task(id: model.nextOffset) {
-            await model.loadMoreBooks()
+            model.loadMoreBooks()
         }
     }
     

@@ -2,15 +2,8 @@ import SwiftUI
 
 struct BookFiltersView: View {
     @Environment(\.dismiss) private var dismiss
-    @State private var draft: BookFilters
+    @State var model: BookFiltersViewModel
     @State private var contentHeight: CGFloat = 560
-
-    let onApply: (BookFilters) -> Void
-
-    init(filters: BookFilters, onApply: @escaping (BookFilters) -> Void) {
-        _draft = State(initialValue: filters)
-        self.onApply = onApply
-    }
 
     var body: some View {
         NavigationStack {
@@ -18,19 +11,19 @@ struct BookFiltersView: View {
                 VStack(spacing: 20) {
                     GroupBox {
                         VStack(alignment: .leading, spacing: 12) {
-                            Text("From \(draft.earliestYear.formatted(.number.grouping(.never)))")
+                            Text("From \(model.draft.earliestYear.formatted(.number.grouping(.never)))")
                                 .monospacedDigit()
                             Slider(
                                 value: Binding(
-                                    get: { Double(draft.earliestYear) },
-                                    set: { draft.earliestYear = Int($0) }
+                                    get: { Double(model.draft.earliestYear) },
+                                    set: { model.draft.earliestYear = Int($0) }
                                 ),
                                 in: Double(BookFilters.yearRange.lowerBound)...Double(BookFilters.yearRange.upperBound),
                                 step: 1
                             ) {
                                 Text("Earliest first publication year")
                             }
-                            .accessibilityValue(Text(draft.earliestYear.formatted(.number.grouping(.never))))
+                            .accessibilityValue(Text(model.draft.earliestYear.formatted(.number.grouping(.never))))
                             Text("Includes books first published through \(BookFilters.currentYear.formatted(.number.grouping(.never))).")
                                 .font(.footnote)
                                 .foregroundStyle(.secondary)
@@ -41,11 +34,11 @@ struct BookFiltersView: View {
                     }
 
                     GroupBox {
-                        Toggle("Only free ebooks", isOn: $draft.onlyFreeEbooks)
+                        Toggle("Only free ebooks", isOn: $model.draft.onlyFreeEbooks)
                     }
 
                     GroupBox {
-                        Picker("Sort order", selection: $draft.sort) {
+                        Picker("Sort order", selection: $model.draft.sort) {
                             ForEach(BookFilters.Sort.allCases) { sort in
                                 Text(sort.title).tag(sort)
                             }
@@ -57,14 +50,14 @@ struct BookFiltersView: View {
 
                     GroupBox {
                         VStack(spacing: 12) {
-                            Picker("Language", selection: $draft.language) {
-                                ForEach(BookFilters.Language.allCases) { language in
+                            Picker("Language", selection: $model.draft.language) {
+                                ForEach(model.languages) { language in
                                     Text(language.title).tag(language)
                                 }
                             }
                             Divider()
-                            Picker("Subject", selection: $draft.subject) {
-                                ForEach(BookFilters.Subject.allCases) { subject in
+                            Picker("Subject", selection: $model.draft.subject) {
+                                ForEach(model.subjects) { subject in
                                     Text(subject.title).tag(subject)
                                 }
                             }
@@ -73,10 +66,8 @@ struct BookFiltersView: View {
                         .frame(maxWidth: .infinity)
                     }
 
-                    Button("Reset filters") {
-                        draft = BookFilters()
-                    }
-                    .frame(maxWidth: .infinity)
+                    Button("Reset filters", action: model.reset)
+                        .frame(maxWidth: .infinity)
                 }
                 .padding()
                 .background {
@@ -98,7 +89,7 @@ struct BookFiltersView: View {
                 }
                 ToolbarItem(placement: .confirmationAction) {
                     Button("Apply") {
-                        onApply(draft)
+                        model.apply()
                         dismiss()
                     }
                 }

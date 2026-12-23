@@ -42,16 +42,31 @@ final class BookFiltersTests: XCTestCase {
 
 @MainActor
 final class BookFilterStoreTests: XCTestCase {
+    func testFilterDraftOnlySendsChangesOnApply() {
+        let initial = BookFilters(language: .french)
+        var selections: [BookFilters] = []
+        let model = BookFiltersViewModel(filters: initial) { selections.append($0) }
+
+        model.draft.subject = .history
+        XCTAssertTrue(selections.isEmpty)
+        model.apply()
+        XCTAssertEqual(selections, [BookFilters(language: .french, subject: .history)])
+
+        model.reset()
+        XCTAssertEqual(model.draft, BookFilters())
+        XCTAssertEqual(selections.count, 1)
+    }
+
     func testApplyRestartsPaginationAndUsesFiltersForEveryPage() async throws {
         let repository = ControlledBooksRepository()
         let model = try makeModel(repository: repository)
-        let initial = Task { await model.loadBooks() }
+        model.loadBooks()
         await repository.waitForRequests(1)
         await repository.succeed(0, ids: ["original"], total: 100)
-        await initial.value
+        await model.loadingTask?.value
 
         let filters = BookFilters(earliestYear: 1900, onlyFreeEbooks: true, sort: .oldest, language: .french, subject: .history)
-        let reload = Task { await model.applyFilters(filters) }
+        model.applyFilters(filters)
         await repository.waitForRequests(2)
         XCTAssertEqual(model.filters, filters)
         XCTAssertTrue(model.books.isEmpty)
@@ -59,10 +74,10 @@ final class BookFilterStoreTests: XCTestCase {
         XCTAssertEqual(model.state, .loading)
 
         await repository.succeed(1, ids: ["filtered"], total: 100)
-        await reload.value
-        await model.applyFilters(filters)
+        await model.loadingTask?.value
+        model.applyFilters(filters)
 
-        let more = Task { await model.loadMoreBooks() }
+        model.loadMoreBooks()
         await repository.waitForRequests(3)
         let requests = await repository.requests
         XCTAssertEqual(requests.map(\.offset), [0, 0, 1])
@@ -70,7 +85,7 @@ final class BookFilterStoreTests: XCTestCase {
         XCTAssertEqual(requests[1].filters, filters)
         XCTAssertEqual(requests[2].filters, filters)
         await repository.succeed(2, ids: ["filtered", "next"], total: 3)
-        await more.value
+        await model.loadingTask?.value
         XCTAssertEqual(model.books.map(\.id), ["filtered", "next"])
         XCTAssertEqual(model.nextOffset, 3)
         XCTAssertEqual(model.state, .finished)
@@ -79,12 +94,14 @@ final class BookFilterStoreTests: XCTestCase {
     func testObsoleteFirstPageCannotReplaceNewResults() async throws {
         let repository = ControlledBooksRepository()
         let model = try makeModel(repository: repository)
-        let old = Task { await model.loadBooks() }
+        model.loadBooks()
         await repository.waitForRequests(1)
-        let current = Task { await model.applyFilters(BookFilters(subject: .science)) }
+        let old = try XCTUnwrap(model.loadingTask)
+        model.applyFilters(BookFilters(subject: .science))
+        XCTAssertTrue(old.isCancelled)
         await repository.waitForRequests(2)
         await repository.succeed(1, ids: ["current"], total: 1)
-        await current.value
+        await model.loadingTask?.value
         await repository.succeed(0, ids: ["obsolete"], total: 100)
         await old.value
         XCTAssertEqual(model.books.map(\.id), ["current"])
@@ -95,16 +112,18 @@ final class BookFilterStoreTests: XCTestCase {
         for shouldFail in [false, true] {
             let repository = ControlledBooksRepository()
             let model = try makeModel(repository: repository)
-            let initial = Task { await model.loadBooks() }
+            model.loadBooks()
             await repository.waitForRequests(1)
             await repository.succeed(0, ids: ["original"], total: 100)
-            await initial.value
-            let old = Task { await model.loadMoreBooks() }
+            await model.loadingTask?.value
+            model.loadMoreBooks()
             await repository.waitForRequests(2)
-            let current = Task { await model.applyFilters(BookFilters(subject: .science)) }
+            let old = try XCTUnwrap(model.loadingTask)
+            model.applyFilters(BookFilters(subject: .science))
+            XCTAssertTrue(old.isCancelled)
             await repository.waitForRequests(3)
             await repository.succeed(2, ids: ["current"], total: 1)
-            await current.value
+            await model.loadingTask?.value
             if shouldFail {
                 await repository.fail(1, error: URLError(.notConnectedToInternet))
             } else {
@@ -120,27 +139,55 @@ final class BookFilterStoreTests: XCTestCase {
     func testCancelledSearchReturnsToIdle() async throws {
         let repository = ControlledBooksRepository()
         let model = try makeModel(repository: repository)
-        let load = Task { await model.loadBooks() }
+        model.loadBooks()
         await repository.waitForRequests(1)
-        load.cancel()
+        let load = try XCTUnwrap(model.loadingTask)
+        model.cancelLoading()
+        XCTAssertTrue(load.isCancelled)
         await repository.succeed(0, ids: ["cancelled"], total: 1)
         await load.value
         XCTAssertTrue(model.books.isEmpty)
         XCTAssertEqual(model.state, .idle)
     }
 
+    func testCancellingPaginationPreservesBooksAndResumesAtSameOffset() async throws {
+        let repository = ControlledBooksRepository()
+        let model = try makeModel(repository: repository)
+        model.loadBooks()
+        await repository.waitForRequests(1)
+        await repository.succeed(0, ids: ["first"], total: 2)
+        await model.loadingTask?.value
+
+        model.loadMoreBooks()
+        await repository.waitForRequests(2)
+        let interrupted = try XCTUnwrap(model.loadingTask)
+        model.cancelLoading()
+        await repository.fail(1, error: URLError(.cancelled))
+        await interrupted.value
+        XCTAssertEqual(model.state, .loaded)
+        XCTAssertEqual(model.books.map(\.id), ["first"])
+
+        model.loadMoreBooks()
+        await repository.waitForRequests(3)
+        let requests = await repository.requests
+        XCTAssertEqual(requests.map(\.offset), [0, 1, 1])
+        await repository.succeed(2, ids: ["second"], total: 2)
+        await model.loadingTask?.value
+        XCTAssertEqual(model.books.map(\.id), ["first", "second"])
+    }
+
     func testEmptyResultsFinishAndErrorsCanRetry() async throws {
         let repository = ControlledBooksRepository()
         let model = try makeModel(repository: repository)
-        let load = Task { await model.loadBooks() }
+        model.loadBooks()
         await repository.waitForRequests(1)
         await repository.fail(0, error: URLError(.notConnectedToInternet))
-        await load.value
+        await model.loadingTask?.value
         guard case .error = model.state else { return XCTFail("Expected a loading error") }
-        let retry = Task { await model.loadBooks() }
+        model.loadBooks()
         await repository.waitForRequests(2)
         await repository.succeed(1, ids: [], total: 0)
-        await retry.value
+        await model.loadingTask?.value
         XCTAssertTrue(model.books.isEmpty)
         XCTAssertEqual(model.nextOffset, 0)
         XCTAssertEqual(model.state, .finished)

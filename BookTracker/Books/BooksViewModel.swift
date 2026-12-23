@@ -22,7 +22,7 @@ class BooksViewModel {
     private let repository: BooksRepository
     private let pageSize = 20
     private let maxBooks = 1000
-    private var searchID = 0
+    @ObservationIgnored private(set) var loadingTask: Task<Void, Never>?
     private(set) var filters = BookFilters()
     private(set) var nextOffset = 0
     private(set) var state: BooksState = .idle
@@ -44,28 +44,37 @@ class BooksViewModel {
         case error(String)
     }
 
-    func applyFilters(_ filters: BookFilters) async {
+    func applyFilters(_ filters: BookFilters) {
         guard self.filters != filters else { return }
         self.filters = filters
-        await loadBooks()
+        loadBooks()
     }
 
-    func loadBooks() async {
-        searchID += 1
+    func loadBooks() {
+        loadingTask?.cancel()
         books = []
         nextOffset = 0
         state = .loading
-        await loadPage()
+        loadingTask = Task { await loadPage() }
     }
 
-    func loadMoreBooks() async {
+    func loadMoreBooks() {
         guard state == .loaded || state == .loadMoreFailed else { return }
         state = .loadingMore
-        await loadPage()
+        loadingTask = Task { await loadPage() }
+    }
+
+    func cancelLoading() {
+        loadingTask?.cancel()
+        loadingTask = nil
+        if state == .loading {
+            state = .idle
+        } else if state == .loadingMore {
+            state = .loaded
+        }
     }
 
     private func loadPage() async {
-        let currentSearch = searchID
         let isFirstPage = nextOffset == 0
         let limit = min(pageSize, maxBooks - nextOffset)
 
@@ -73,20 +82,15 @@ class BooksViewModel {
             try Task.checkCancellation()
             let page = try await repository.loadBooks(offset: nextOffset, limit: limit, filters: filters)
             try Task.checkCancellation()
-            guard currentSearch == searchID else { return }
             appendPage(page)
         } catch {
-            guard currentSearch == searchID else { return }
-            if isCancellation(error) {
+            guard !Task.isCancelled else { return }
+            if error is CancellationError || (error as? URLError)?.code == .cancelled {
                 state = isFirstPage ? .idle : .loaded
             } else {
                 state = isFirstPage ? .error(error.localizedDescription) : .loadMoreFailed
             }
         }
-    }
-
-    private func isCancellation(_ error: Error) -> Bool {
-        Task.isCancelled || error is CancellationError || (error as? URLError)?.code == .cancelled
     }
 
     private func appendPage(_ page: BooksPage) {
