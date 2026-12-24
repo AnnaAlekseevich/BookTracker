@@ -22,10 +22,9 @@ struct OpenLibraryBooksRepository: BooksRepository {
         return URLSessionAPIClient(baseURL: baseUrl)
     }
     
-    func loadBooks(offset: Int, limit: Int) async throws -> BooksPage {
-        let year = Calendar.current.component(.year, from: .now)
+    func loadBooks(offset: Int, limit: Int, filters: BookFilters) async throws -> BooksPage {
         let response: BooksResponse = try await client.get(
-            .searchBooks(offset: offset, limit: limit, year: year)
+            .searchBooks(offset: offset, limit: limit, filters: filters)
         )
         return BooksPage(
             books: response.docs.map { $0.makeBook() },

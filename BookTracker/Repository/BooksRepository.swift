@@ -13,6 +13,6 @@ struct BooksPage {
 }
 
 protocol BooksRepository {
-    func loadBooks(offset: Int, limit: Int) async throws -> BooksPage
+    func loadBooks(offset: Int, limit: Int, filters: BookFilters) async throws -> BooksPage
     func loadBookDetails(id: String) async throws -> BookDetails
 }
